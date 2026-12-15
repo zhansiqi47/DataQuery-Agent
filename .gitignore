@@ -1,0 +1,106 @@
+# See http://help.github.com/ignore-files/ for more about ignoring files.
+
+# Node / Angular
+/tmp
+/out-tsc
+/bazel-out
+/node_modules
+# Include dependencies nested under frontend/.
+node_modules/
+.npm-cache
+.angular/
+.pnpm-store/
+
+# Python
+# Local tools, managed Python and caches; see docs/local-environment.md.
+.tools/
+.venv/
+.uv-cache/
+.pre-commit-cache/
+venv/
+env/
+.env
+docker/mysql.env
+__pycache__/
+*.py[cod]
+*$py.class
+build/
+dist/
+wheels/
+*.egg-info
+
+# Profiling
+chrome-profiler-events*.json
+speed-measure-plugin*.json
+
+# IDEs and editors
+/.idea
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.history/*
+
+# Misc (build / logs)
+/.sass-cache
+/connect.lock
+/coverage
+/logs/
+/libpeerconnection.log
+npm-debug.log
+yarn-error.log
+testem.log
+/typings
+
+# System
+.DS_Store
+Thumbs.db
+
+# Local TEI embedding model files (large)
+docker/embedding/
+
+# 本地敏感配置
+.env
+.env.local
+.env.*.local
+docker/mysql.env
+docker/redis/users.acl
+
+# 本地开发工具
+.venv/
+.tools/
+.ruff_cache/
+__pycache__/
+*.pyc
+
+# 前端依赖与构建产物
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+
+# 模型文件
+docker/embedding/
+
+# 日志
+logs/
+*.log
+
+# 个人学习及面试资料
+docs/interview-prep.md
+docs/测试实习面试问答.md
+docs/面经逐题答案与模拟追问.md
+docs/问数链路与故障排查.md
+docs/local-environment.md
+
+# IDE 本地配置
+.vscode/
+
+frontend/vite.config.js
+frontend/vite.config.d.ts

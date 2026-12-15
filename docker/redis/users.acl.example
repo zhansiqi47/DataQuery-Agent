@@ -1,0 +1,2 @@
+user default reset off
+user shopkeeper reset on >REPLACE_WITH_YOUR_PASSWORD ~shopkeeper:ctx:v1:* ~shopkeeper:cache:v1:* +get +set +ping +exists +ttl
