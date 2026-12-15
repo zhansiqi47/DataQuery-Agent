@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="902" viewBox="0 0 1080 902" role="img" aria-labelledby="title desc">
+  <title id="title">DataQuery-Agent 问数流程</title>
+  <desc id="desc">React 向 FastAPI 提交请求。鉴权后，QueryService 按顺序判断上一轮求和、热点查询和常规问数三条路径。成功后先保存回答和快照，再通过 SSE 将结果返回前端。</desc>
+  <defs>
+    <style>
+      text { font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; text-anchor: middle; font-size: 19px; fill: #334760; }
+      .label { font-size: 22px; font-weight: bold; fill: #132e48; }
+      .small { font-size: 17px; }
+      .green { fill: #086953; }
+      .amber { fill: #934807; }
+      .blue { fill: #244e9e; }
+      .white { fill: #ffffff; }
+      .wire { fill: none; stroke: #63788d; stroke-width: 2.2; stroke-linejoin: round; }
+      .arrow { marker-end: url(#tip); }
+      .box { fill: #fff; stroke: #c7d4e1; stroke-width: 1.5; }
+    </style>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#63788d"/>
+    </marker>
+  </defs>
+  <rect width="1080" height="902" rx="18" fill="#f7f9fc"/>
+
+  <!-- Request and routing -->
+  <rect x="26" y="24" width="224" height="86" rx="12" class="box"/>
+  <text x="138" y="59" class="label">React 对话页</text>
+  <text x="138" y="89" class="small">POST /api/query</text>
+  <path class="wire arrow" d="M250 67H296"/>
+  <rect x="298" y="24" width="282" height="86" rx="12" class="box"/>
+  <text x="439" y="59" class="label">FastAPI</text>
+  <text x="439" y="89">鉴权与会话归属校验</text>
+  <path class="wire arrow" d="M580 67H626"/>
+  <rect x="628" y="24" width="426" height="86" rx="12" fill="#183750"/>
+  <text x="841" y="59" class="label white">QueryService</text>
+  <text x="841" y="89" class="white">读取会话历史，保存本轮问题，按顺序判断</text>
+  <path class="wire arrow" d="M841 110V140H156V168"/>
+  <path class="wire arrow" d="M444 140V168"/>
+  <path class="wire arrow" d="M841 140V168"/>
+
+  <!-- First match: snapshot -->
+  <rect x="26" y="170" width="260" height="546" rx="14" fill="#e6f5ee" stroke="#acd9c8"/>
+  <text x="156" y="207" class="label green">01　上一轮求和</text>
+  <text x="156" y="237" class="small green">匹配指定列的求和句式</text>
+  <rect x="42" y="260" width="228" height="100" rx="10" class="box"/>
+  <text x="156" y="300" class="label">MySQL 快照</text>
+  <text x="156" y="332">按会话读取最新结果</text>
+  <path class="wire arrow" d="M156 360V407"/>
+  <rect x="42" y="409" width="228" height="102" rx="10" class="box"/>
+  <text x="156" y="449" class="label">校验快照和列名</text>
+  <text x="156" y="481">检查列是否可求和</text>
+  <path class="wire arrow" d="M156 511V558"/>
+  <rect x="42" y="560" width="228" height="100" rx="10" class="box"/>
+  <text x="156" y="600" class="label">Decimal 求和</text>
+  <text x="156" y="632">记录来源轮次</text>
+  <text x="156" y="695" class="small green">跳过模型和数仓查询</text>
+
+  <!-- Second match: shared result cache -->
+  <rect x="304" y="170" width="280" height="546" rx="14" fill="#fff4e3" stroke="#ebcd9f"/>
+  <text x="444" y="207" class="label amber">02　热点查询</text>
+  <text x="444" y="237" class="small amber">无有效历史且匹配预设问法</text>
+  <rect x="320" y="260" width="248" height="100" rx="10" class="box"/>
+  <text x="444" y="300" class="label">Redis 结果缓存</text>
+  <text x="444" y="332">有效期 120 秒</text>
+  <path class="wire arrow" d="M408 360V425"/>
+  <text x="362" y="397" class="small amber">未命中</text>
+  <rect x="320" y="427" width="178" height="90" rx="10" class="box"/>
+  <text x="409" y="462" class="label">固定 SQL</text>
+  <text x="409" y="494">只读查询 dw</text>
+  <path class="wire arrow" d="M409 517V558"/>
+  <path class="wire arrow" d="M534 360V558"/>
+  <rect x="509" y="450" width="50" height="32" rx="6" fill="#fff4e3"/>
+  <text x="534" y="473" class="small amber">命中</text>
+  <rect x="320" y="560" width="248" height="100" rx="10" class="box"/>
+  <text x="444" y="600" class="label">月度成交额</text>
+  <text x="444" y="632">附带缓存命中状态</text>
+  <text x="444" y="695" class="small amber">未命中时，结果落库后回填</text>
+
+  <!-- Fallback: LangGraph -->
+  <rect x="602" y="170" width="452" height="546" rx="14" fill="#eaf1ff" stroke="#bbcfef"/>
+  <text x="828" y="207" class="label blue">03　LangGraph 常规问数</text>
+  <text x="828" y="237" class="small blue">其余首问与追问</text>
+  <rect x="620" y="260" width="416" height="52" rx="10" class="box"/>
+  <text x="828" y="294">改写追问，抽取关键词</text>
+  <path class="wire arrow" d="M828 312V328H684V344"/>
+  <path class="wire arrow" d="M828 328V344"/>
+  <path class="wire arrow" d="M828 328H965V344"/>
+  <rect x="620" y="346" width="128" height="78" rx="9" class="box"/>
+  <rect x="757" y="346" width="128" height="78" rx="9" class="box"/>
+  <rect x="894" y="346" width="142" height="78" rx="9" class="box"/>
+  <text x="684" y="377">字段召回</text>
+  <text x="684" y="405" class="small blue">Qdrant</text>
+  <text x="821" y="377">指标召回</text>
+  <text x="821" y="405" class="small blue">Qdrant</text>
+  <text x="965" y="377">取值召回</text>
+  <text x="965" y="405" class="small blue">Elasticsearch</text>
+  <path class="wire" d="M684 424V440H965V424"/>
+  <path class="wire arrow" d="M828 424V456"/>
+  <rect x="620" y="458" width="416" height="78" rx="10" class="box"/>
+  <text x="828" y="488">从 meta 补全表、字段与关联关系</text>
+  <text x="828" y="517">筛选表和指标，补充上下文，生成 SQL</text>
+  <path class="wire arrow" d="M828 536V558"/>
+  <rect x="620" y="560" width="416" height="100" rx="10" class="box"/>
+  <text x="828" y="600">EXPLAIN 校验，失败时纠错一次</text>
+  <text x="828" y="632">只读查询 dw，生成解释与图表配置</text>
+  <text x="828" y="695" class="small blue">通过 SSE 实时推送节点进度</text>
+
+  <!-- Successful results -->
+  <path class="wire" d="M156 716V740H828V716 M444 716V740"/>
+  <path class="wire arrow" d="M540 740V761"/>
+  <rect x="26" y="763" width="1028" height="116" rx="14" fill="#183750"/>
+  <text x="288" y="810" class="label white">MySQL 事务提交</text>
+  <text x="288" y="846" class="white">保存回答与展示信息，更新状态和最新快照</text>
+  <path d="M510 822H570M561 814L570 822L561 830" fill="none" stroke="#86dcca" stroke-width="3"/>
+  <text x="803" y="810" class="label white">SSE result</text>
+  <text x="803" y="846" class="white">React 展示表格、解释和可用图表</text>
+</svg>

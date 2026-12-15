@@ -50,32 +50,9 @@
 
 ## 系统架构
 
-```mermaid
-flowchart TD
-    UI["React 对话页"] -->|"POST /api/query"| API["FastAPI 鉴权与会话归属检查"]
-    API --> QS["QueryService 读取历史并记录本轮问题"]
-    QS -->|"指定上一轮求和"| SNAP["读取会话快照并求和"]
-    QS -->|"无有效历史且匹配预设问法"| HOT["Redis 热点结果"]
-    HOT -->|"未命中"| FIX["执行固定 SQL 并准备回填"]
-    QS -->|"其他问法"| RE["LangGraph 问题改写与关键词抽取"]
-    RE --> COL["字段召回 · Qdrant"]
-    RE --> MET["指标召回 · Qdrant"]
-    RE --> VAL["字段取值召回 · Elasticsearch"]
-    COL --> MERGE["从 meta 补全表字段和关联关系"]
-    MET --> MERGE
-    VAL --> MERGE
-    MERGE --> GEN["筛选表和指标 · 补充上下文 · 生成 SQL"]
-    GEN --> CHECK{"MySQL EXPLAIN 通过？"}
-    CHECK -->|"是"| RUN["只读连接查询 dw"]
-    CHECK -->|"否"| FIXSQL["模型纠错一次"]
-    FIXSQL --> RUN
-    RUN --> VIEW["生成解释和图表配置"]
-    VIEW --> SAVE["事务保存回答、状态和最新快照"]
-    SNAP --> SAVE
-    HOT -->|"命中"| SAVE
-    FIX --> SAVE
-    SAVE -->|"SSE result"| UI
-```
+![问数流程图。FastAPI 鉴权后，QueryService 依次判断上一轮求和、热点查询和 LangGraph 常规问数。成功结果先写入 MySQL，再通过 SSE 返回前端。](docs/images/dataquery-architecture.png)
+
+[查看高清大图](docs/images/dataquery-architecture.png) · [查看可编辑的 SVG 源图](docs/images/dataquery-architecture.svg)
 
 ### 元数据如何参与 SQL 生成
 
